@@ -1,35 +1,54 @@
-import { createServer } from 'node:http';
+import Fastify from 'fastify';
+import cors from '@fastify/cors';
 import { Server } from 'socket.io';
-import { app } from './app/app.js';
 import { env } from './config/env.js';
-import { logger } from './config/logger.js';
-import { connectRedis, redis } from './config/redis.js';
-import { prisma } from './prisma/client.js';
-import { initializeSocket } from './socket/index.js';
-import type { ClientToServerEvents, InterServerEvents, ServerToClientEvents, SocketData } from './socket/socket-types.js';
+import { wordRoutes } from './routes/words.js';
+import { roomRoutes } from './routes/rooms.js'; // 1. Import our room routes
+import { registerGameHandlers } from './sockets/gameHandler.js';
 
-const httpServer = createServer(app);
-const io = new Server<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>(httpServer, {
-  cors: { origin: env.CLIENT_URL, credentials: true },
+const fastify = Fastify({
+  logger: true,
 });
 
-initializeSocket(io);
+await fastify.register(cors, {
+  origin: env.CLIENT_URL,
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+});
 
-async function bootstrap(): Promise<void> {
-  await prisma.$connect();
-  await connectRedis();
-  httpServer.listen(env.PORT, () => logger.info({ port: env.PORT }, 'Server listening'));
+// Register routes
+await fastify.register(wordRoutes, { prefix: '/api' });
+await fastify.register(roomRoutes, { prefix: '/api' }); // 2. Register here under '/api' prefix
+
+fastify.get('/health', async () => {
+  return { status: 'ok', timestamp: new Date().toISOString() };
+});
+
+const io = new Server(fastify.server, {
+  cors: {
+    origin: env.CLIENT_URL,
+    methods: ['GET', 'POST'],
+  },
+});
+
+io.on('connection', (socket) => {
+  fastify.log.info(`👤 Player connected: ${socket.id}`);
+  fastify.log.info(`🔌 Socket connected: ${socket.id}`);
+  // Register all game handlers for this player socket
+  registerGameHandlers(io, socket);
+
+  socket.on('disconnect', () => {
+    fastify.log.info(`👤 Player disconnected: ${socket.id}`);
+  });
+});
+
+async function start() {
+  try {
+    const address = await fastify.listen({ port: env.PORT, host: env.HOST });
+    fastify.log.info(`🚀 Skribbl backend listening at ${address}`);
+  } catch (err) {
+    fastify.log.error(err);
+    process.exit(1);
+  }
 }
 
-async function shutdown(signal: string): Promise<void> {
-  logger.info({ signal }, 'Shutting down');
-  io.close();
-  await prisma.$disconnect();
-  if (redis.isOpen) await redis.quit();
-  httpServer.close();
-}
-
-process.once('SIGINT', () => void shutdown('SIGINT'));
-process.once('SIGTERM', () => void shutdown('SIGTERM'));
-
-void bootstrap();
+start();

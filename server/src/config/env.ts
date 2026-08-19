@@ -1,16 +1,21 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
 import { z } from 'zod';
 
-const environmentSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
-  CLIENT_URL: z.string().url().default('http://localhost:5173'),
-  DATABASE_URL: z.string().url(),
-  REDIS_URL: z.string().url().default('redis://localhost:6379'),
-  JWT_SECRET: z.string().min(32),
-  GAME_ROUNDS: z.coerce.number().int().min(1).max(10).default(3),
-  GUESSING_MS: z.coerce.number().int().min(10_000).max(180_000).default(60_000),
-  REVEAL_MS: z.coerce.number().int().min(1_000).max(30_000).default(4_000),
+// Load variables from .env file into process.env
+dotenv.config();
+
+const envSchema = z.object({
+  PORT: z.string().transform(Number).default(3000),
+  HOST: z.string().default('0.0.0.0'),
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  CLIENT_URL: z.string().default('http://localhost:5173'),
 });
 
-export const env = environmentSchema.parse(process.env);
+const parseResult = envSchema.safeParse(process.env);
+
+if (!parseResult.success) {
+  console.error('❌ Invalid environment variables:', parseResult.error.format());
+  process.exit(1);
+}
+
+export const env = parseResult.data;
