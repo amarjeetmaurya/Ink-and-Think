@@ -1,28 +1,42 @@
-import { BrowserRouter, Route, Routes } from 'react-router';
-import Home from './components/Home';
-import AppLayout from './components/AppLayout';
-import ChatBox from './components/ChatBox';
+import React from 'react';
+import { BrowserRouter, Route, Routes, Navigate } from 'react-router';
+import HomePage from './pages/HomePage';
+import GamePage from './pages/GamePage';
+import AppLayout from './layouts/AppLayout';
 
-const App = () => {
-  // const x: number = "hi";
-  // console.log(a)
-
-  // console.log("first");
+export const App: React.FC = () => {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Landing & Avatar Customization Page */}
         <Route
           index
-          element={<Home />}
+          element={<HomePage />}
         />
 
-        {/* Protected/Lobby routes using the shared AppLayout */}
+        {/* Game Room routes wrapped in AppLayout */}
         <Route element={<AppLayout />}>
           <Route
+            path="game"
+            element={<GamePage />}
+          />
+          {/* Backward-compatible alias for existing /draw links */}
+          <Route
             path="draw"
-            element={<ChatBox />}
+            element={<GamePage />}
           />
         </Route>
+
+        {/* Catch-all redirect */}
+        <Route
+          path="*"
+          element={
+            <Navigate
+              to="/"
+              replace
+            />
+          }
+        />
       </Routes>
     </BrowserRouter>
   );

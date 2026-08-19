@@ -1,16 +1,16 @@
-import type { Config } from "tailwindcss";
+import type { Config } from 'tailwindcss';
 
 const config: Config = {
-  content: ["./src/**/*.{js,ts,jsx,tsx}"],
+  content: ['./src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       screens: {
-        tall: { raw: "(min-height: 1000px)" },
-        short: { raw: "(max-height: 1000px)" },
-      },
-    },
+        tall: { raw: '(min-height: 1000px)' },
+        short: { raw: '(max-height: 1000px)' }
+      }
+    }
   },
-  plugins: [],
+  plugins: []
 };
 
 export default config;

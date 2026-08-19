@@ -1,7 +1,7 @@
-import type { JSX } from 'react/jsx-runtime';
+import type { JSX } from 'react';
 
 // Color palettes for avatar body
-const SKIN_COLORS = [
+export const SKIN_COLORS = [
   '#ff7675', // pastel red/pink
   '#74b9ff', // pastel blue
   '#55efc4', // pastel green
@@ -14,12 +14,12 @@ const SKIN_COLORS = [
   '#badc58' // lime green
 ];
 
-interface EyeStyle {
+export interface EyeStyle {
   name: string;
   element: JSX.Element;
 }
-// Eye styles represented as SVG groups
-const EYE_STYLES: EyeStyle[] = [
+
+export const EYE_STYLES: EyeStyle[] = [
   {
     name: 'Normal',
     element: (
@@ -127,7 +127,6 @@ const EYE_STYLES: EyeStyle[] = [
     name: 'Wink',
     element: (
       <g>
-        {/* Left eye: closed happy */}
         <path
           d="M 40,58 Q 48,46 56,58"
           fill="none"
@@ -135,7 +134,6 @@ const EYE_STYLES: EyeStyle[] = [
           strokeWidth="4.5"
           strokeLinecap="round"
         />
-        {/* Right eye: open */}
         <circle
           cx="72"
           cy="55"
@@ -157,7 +155,6 @@ const EYE_STYLES: EyeStyle[] = [
     name: 'Glasses',
     element: (
       <g>
-        {/* Spectacles frame */}
         <rect
           x="36"
           y="44"
@@ -190,14 +187,12 @@ const EYE_STYLES: EyeStyle[] = [
           r="3.5"
           fill="black"
         />
-        {/* Bridge */}
         <path
           d="M 58,53 L 62,53"
           stroke="#1e1b4b"
           strokeWidth="3.5"
           strokeLinecap="round"
         />
-        {/* Sides */}
         <path
           d="M 36,53 L 28,51"
           stroke="#1e1b4b"
@@ -217,7 +212,6 @@ const EYE_STYLES: EyeStyle[] = [
     name: 'Excited Star',
     element: (
       <g>
-        {/* Left star */}
         <path
           d="M 48,44 L 50.5,49.5 L 56,50.5 L 52,54.5 L 53,60 L 48,57 L 43,60 L 44,54.5 L 40,50.5 L 45.5,49.5 Z"
           fill="#ffeaa7"
@@ -225,7 +219,6 @@ const EYE_STYLES: EyeStyle[] = [
           strokeWidth="2.5"
           strokeLinejoin="round"
         />
-        {/* Right star */}
         <path
           d="M 72,44 L 74.5,49.5 L 80,50.5 L 76,54.5 L 77,60 L 72,57 L 67,60 L 68,54.5 L 64,50.5 L 69.5,49.5 Z"
           fill="#ffeaa7"
@@ -238,12 +231,12 @@ const EYE_STYLES: EyeStyle[] = [
   }
 ];
 
-interface MouthStyle {
+export interface MouthStyle {
   name: string;
   element: JSX.Element;
 }
-// Mouth styles represented as SVG groups
-const MOUTH_STYLES: MouthStyle[] = [
+
+export const MOUTH_STYLES: MouthStyle[] = [
   {
     name: 'Big Smile',
     element: (
@@ -272,7 +265,6 @@ const MOUTH_STYLES: MouthStyle[] = [
     name: 'Tongue Out',
     element: (
       <g>
-        {/* Smile line */}
         <path
           d="M 46,74 Q 60,86 74,74"
           fill="none"
@@ -280,7 +272,6 @@ const MOUTH_STYLES: MouthStyle[] = [
           strokeWidth="3.5"
           strokeLinecap="round"
         />
-        {/* Tongue */}
         <path
           d="M 53,78 C 53,88 67,88 67,78 Z"
           fill="#ff7675"
@@ -288,7 +279,6 @@ const MOUTH_STYLES: MouthStyle[] = [
           strokeWidth="3"
           strokeLinejoin="round"
         />
-        {/* Line down middle of tongue */}
         <path
           d="M 60,78 L 60,83"
           stroke="#1e1b4b"
@@ -344,12 +334,12 @@ const MOUTH_STYLES: MouthStyle[] = [
   }
 ];
 
-interface HatStyle {
+export interface HatStyle {
   name: string;
   element: JSX.Element | null;
 }
-// Hat/Accessory styles represented as SVG groups
-const HAT_STYLES: HatStyle[] = [
+
+export const HAT_STYLES: HatStyle[] = [
   {
     name: 'None',
     element: null
@@ -373,7 +363,6 @@ const HAT_STYLES: HatStyle[] = [
           stroke="#1e1b4b"
           strokeWidth="2.5"
         />
-        {/* Stripes */}
         <path
           d="M 48,28 L 68,36"
           stroke="white"
@@ -415,7 +404,6 @@ const HAT_STYLES: HatStyle[] = [
           stroke="#1e1b4b"
           strokeWidth="3.5"
         />
-        {/* Red Ribbon */}
         <rect
           x="40.5"
           y="29.5"
@@ -437,7 +425,6 @@ const HAT_STYLES: HatStyle[] = [
           strokeWidth="3.5"
           strokeLinejoin="round"
         />
-        {/* Jewels */}
         <circle
           cx="40"
           cy="20"
@@ -550,16 +537,15 @@ const HAT_STYLES: HatStyle[] = [
   }
 ];
 
-interface PeekingAvatar {
-  bg: string; // hex color
-  eyes: number; // index into EYE_STYLES
-  mouth: number; // index into MOUTH_STYLES
-  rot: string; // Tailwind rotation class
-  offset: string; // Tailwind translation class
+export interface PeekingAvatar {
+  bg: string;
+  eyes: number;
+  mouth: number;
+  rot: string;
+  offset: string;
 }
 
-// Pre-configured peeking avatar colors/styles for variety
-const PEEKING_AVATARS: PeekingAvatar[] = [
+export const PEEKING_AVATARS: PeekingAvatar[] = [
   {
     bg: '#ff7675',
     eyes: 0,
@@ -596,5 +582,3 @@ const PEEKING_AVATARS: PeekingAvatar[] = [
     offset: 'translate-x-16'
   }
 ];
-
-export { SKIN_COLORS, EYE_STYLES, MOUTH_STYLES, HAT_STYLES, PEEKING_AVATARS };
