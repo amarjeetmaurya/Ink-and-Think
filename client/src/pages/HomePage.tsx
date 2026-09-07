@@ -138,7 +138,7 @@ export const HomePage: React.FC = () => {
     <div className="min-h-screen bg-paper-grid text-[#1e1b4b] flex flex-col items-center justify-between font-patrick relative pb-8">
       {/* Header section with bouncing logo */}
       <header className="sticky top-0 z-50 bg-[#fffdf7] border-b-4 border-[#1e1b4b] shadow-sketch-sm w-full flex flex-col items-center py-4">
-        <SkribbleLogo textSize={5} />
+        <SkribbleLogo textSize={4} />
         <div className="inline-block mt-2 font-kalam text-base sm:text-lg font-bold text-indigo-900 highlighter-yellow -rotate-1 shadow-sm px-3 py-1">
           ✏️ The Hand-Drawn Skribbl & Guessing Game!
         </div>
