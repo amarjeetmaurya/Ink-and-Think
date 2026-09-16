@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router';
 import { socket } from '../socket/socket';
-import type { Room, ChatMessage, StrokeData } from '../types/game';
+import type { Room, ChatMessage, StrokeData, GameSettings } from '../types/game';
 import GameHeader from '../components/game/GameHeader';
 import PlayersList from '../components/game/PlayersList';
 import DrawingCanvas from '../components/game/DrawingCanvas';
@@ -151,6 +151,10 @@ export const GamePage: React.FC = () => {
     socket.emit('draw_stroke', stroke);
   };
 
+  const handleUpdateSettings = (newSettings: Partial<GameSettings>, announce = false) => {
+    socket.emit('update_settings', { settings: newSettings, announce });
+  };
+
   const registerRedrawHandler = useCallback((handler: (history: StrokeData[]) => void) => {
     redrawCanvasRef.current = handler;
   }, []);
@@ -196,11 +200,13 @@ export const GamePage: React.FC = () => {
 
         <DrawingCanvas
           room={room}
+          currentUserId={socket.id || ''}
           isCurrentDrawer={isCurrentDrawer}
           wordOptions={wordOptions}
           onChooseWord={handleChooseWord}
           onSendStroke={handleSendStroke}
           onClearCanvas={handleClearCanvas}
+          onUpdateSettings={handleUpdateSettings}
           registerRedrawHandler={registerRedrawHandler}
           registerClearHandler={registerClearHandler}
           registerStrokeHandler={registerStrokeHandler}

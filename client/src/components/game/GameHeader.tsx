@@ -1,5 +1,5 @@
-import React from 'react';
-import { Clock, LogOut } from 'lucide-react';
+import React, { useState } from 'react';
+import { Clock, LogOut, Copy, Check } from 'lucide-react';
 import { Link } from 'react-router';
 import type { Room } from '../../types/game';
 
@@ -11,6 +11,17 @@ interface GameHeaderProps {
 
 export const GameHeader: React.FC<GameHeaderProps> = ({ room, isCurrentDrawer, secretWord }) => {
   const isLowTime = room.timer <= 10 && room.state === 'DRAWING';
+  const [hasCopied, setHasCopied] = useState(false);
+
+  const handleCopyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(room.id);
+      setHasCopied(true);
+      setTimeout(() => setHasCopied(false), 2000);
+    } catch {
+      // Fallback
+    }
+  };
 
   return (
     <header className="bg-[#fffdf7] border-sketch-sm shadow-sketch p-1.5 sm:p-2 lg:p-2.5 rounded-xl sm:rounded-2xl flex items-center justify-between gap-2 sm:gap-3 relative shrink-0">
@@ -56,12 +67,30 @@ export const GameHeader: React.FC<GameHeaderProps> = ({ room, isCurrentDrawer, s
 
       {/* Right: Room Code & Mobile Leave Action */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <div
-          className="highlighter-yellow font-kalam font-extrabold text-xs sm:text-sm px-2 sm:px-3 py-0.5 sm:py-1 rounded-lg -rotate-1 border border-[#1e1b4b]/20 shadow-sm select-all cursor-pointer"
-          title="Room Code">
-          <span className="hidden sm:inline">ROOM: </span>
-          {room.id}
-        </div>
+        <button
+          type="button"
+          onClick={handleCopyCode}
+          className={`btn-sketch font-kalam font-extrabold text-xs sm:text-sm px-2 sm:px-3 py-0.5 sm:py-1 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
+            hasCopied
+              ? 'bg-emerald-300 text-emerald-950 shadow-sketch-green scale-105'
+              : 'highlighter-yellow text-indigo-950 -rotate-1 hover:rotate-0'
+          }`}
+          title={hasCopied ? 'Copied to clipboard!' : 'Click to copy Room Code'}>
+          {hasCopied ? (
+            <>
+              <Check className="w-3.5 h-3.5 text-emerald-800 stroke-3" />
+              <span>COPIED!</span>
+            </>
+          ) : (
+            <>
+              <Copy className="w-3 h-3 text-indigo-950/70" />
+              <span>
+                <span className="hidden sm:inline">ROOM: </span>
+                {room.id}
+              </span>
+            </>
+          )}
+        </button>
 
         {/* Mobile-only Leave Room button */}
         <Link

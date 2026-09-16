@@ -28,12 +28,15 @@ export interface GameSettings {
   maxRounds: number;
   drawTime: number;
   maxPlayers: number;
+  customWords?: string[];
+  customWordsOnly?: boolean;
 }
 
 export type RoomState = 'LOBBY' | 'CHOOSING_WORD' | 'DRAWING' | 'ROUND_END' | 'GAME_OVER';
 
 export interface Room {
   id: string;
+  hostId?: string | null;
   state: RoomState;
   players: Player[];
   settings: GameSettings;

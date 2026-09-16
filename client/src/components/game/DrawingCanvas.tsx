@@ -1,18 +1,21 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
-import { AlertTriangle, Loader2 } from 'lucide-react';
-import type { Room, Point, StrokeData } from '../../types/game';
+import { Loader2 } from 'lucide-react';
+import type { Room, Point, StrokeData, GameSettings } from '../../types/game';
 import { DEFAULT_BRUSH_COLOR, DEFAULT_BRUSH_WIDTH } from '../../constants/gameConfig';
 import DrawingToolbar from './DrawingToolbar';
 import WordPickerModal from './WordPickerModal';
 import GameOverPodium from './GameOverPodium';
+import LobbySettingsPanel from './LobbySettingsPanel';
 
 interface DrawingCanvasProps {
   room: Room;
+  currentUserId: string;
   isCurrentDrawer: boolean;
   wordOptions: string[] | null;
   onChooseWord: (word: string) => void;
   onSendStroke: (stroke: StrokeData) => void;
   onClearCanvas: () => void;
+  onUpdateSettings: (settings: Partial<GameSettings>, announce?: boolean) => void;
   registerRedrawHandler: (handler: (history: StrokeData[]) => void) => void;
   registerClearHandler: (handler: () => void) => void;
   registerStrokeHandler: (handler: (stroke: StrokeData) => void) => void;
@@ -20,11 +23,13 @@ interface DrawingCanvasProps {
 
 export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
   room,
+  currentUserId,
   isCurrentDrawer,
   wordOptions,
   onChooseWord,
   onSendStroke,
   onClearCanvas,
+  onUpdateSettings,
   registerRedrawHandler,
   registerClearHandler,
   registerStrokeHandler
@@ -217,6 +222,19 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
 
   const activeDrawerName = room.players.find((p) => p.id === room.currentDrawerId)?.username || 'Drawer';
 
+  // In LOBBY state, render the Lobby Settings Panel instead of drawing canvas
+  if (room.state === 'LOBBY') {
+    return (
+      <div className="middle flex flex-col h-full w-full min-h-0 relative overflow-hidden">
+        <LobbySettingsPanel
+          room={room}
+          currentUserId={currentUserId}
+          onUpdateSettings={onUpdateSettings}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="middle bg-[#fffdf7] flex flex-col h-full w-full min-h-0 relative overflow-hidden">
       {/* 4:3 Aspect-Ratio Centering Surface */}
@@ -250,17 +268,6 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
               <Loader2 className="w-7 h-7 sm:w-10 sm:h-10 text-indigo-900 animate-spin" />
               <p className="font-kalam font-bold text-sm sm:text-xl text-indigo-950">
                 <span className="font-extrabold underline">{activeDrawerName}</span> is picking a word...
-              </p>
-            </div>
-          )}
-
-          {/* Lobby Waiting Notice (< 2 players) */}
-          {room.state === 'LOBBY' && room.players.length < 2 && (
-            <div className="absolute inset-0 bg-yellow-50/70 backdrop-blur-[1px] z-20 flex flex-col items-center justify-center gap-2 p-3 text-center select-none">
-              <AlertTriangle className="w-7 h-7 sm:w-10 sm:h-10 text-amber-600 animate-bounce" />
-              <p className="font-kalam font-bold text-xs sm:text-xl text-indigo-950 max-w-xs sm:max-w-sm">
-                Waiting for 2+ players! Invite friends with code{' '}
-                <span className="highlighter-yellow font-extrabold px-1.5 py-0.5 rounded">{room.id}</span>
               </p>
             </div>
           )}
