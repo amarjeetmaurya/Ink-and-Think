@@ -23,3 +23,11 @@ dist-ssr
 *.sln
 *.sw?
 .env
+/src/generated/prisma
+
+# AI Agent & Assistant directories
+.agents/
+.claude/
+.windsurf/
+.gemini/
+skills-lock.json

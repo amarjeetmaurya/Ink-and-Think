@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+  seed     = "tsx prisma/seed.ts"
+}
+
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Category {
+  animals
+  objects
+  food
+  places
+  actions
+  nature
+  sports
+  technology
+}
+
+enum Difficulty {
+  easy
+  medium
+  hard
+}
+
+// 1. Secret Words Model (replaces words.json)
+model Word {
+  id         Int        @id @default(autoincrement())
+  word       String     @unique
+  category   Category   @default(objects)
+  difficulty Difficulty @default(medium)
+  createdAt  DateTime   @default(now())
+}
+
+// 2. High Scores / Leaderboard Model (replaces leaderboard.json)
+model Leaderboard {
+  id        String   @id @default(uuid())
+  username  String
+  score     Int
+  date      DateTime @default(now())
+}

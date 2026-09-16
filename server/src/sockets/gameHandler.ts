@@ -2,6 +2,8 @@ import { Server, Socket } from 'socket.io';
 import { roomManager } from '../game/roomManager.js';
 import { Player } from '../types/game.js';
 import { toggleReady, startDrawing, endRound, handleGameDisconnect } from '../game/gameEngine.js';
+import { updateRoomSettingsSchema } from '../validators/room.validator.js';
+import { logger } from '../utils/logger.js';
 
 /**
  * Computes the minimum edit distance (Levenshtein Distance) between two strings.
@@ -59,13 +61,62 @@ export function registerGameHandlers(io: Server, socket: Socket) {
     socket.join(cleanRoomId);
 
     io.to(cleanRoomId).emit('room_state_update', joinResult.room);
-    console.log(`👤 Player "${player.username}" joined room [${cleanRoomId}]`);
+    logger.info({ username: player.username, roomId: cleanRoomId }, '👤 Player joined room');
   });
 
   // 2. Toggle Ready State Handler (Lobby)
   socket.on('toggle_ready', () => {
     if (currentRoomId) {
       toggleReady(currentRoomId, socket.id, io);
+    }
+  });
+
+  // 2.1 Update Room Settings (Host only during Lobby)
+  socket.on('update_settings', (payload: unknown) => {
+    if (!currentRoomId) return;
+
+    const room = roomManager.getRoom(currentRoomId);
+    if (!room || room.state !== 'LOBBY') {
+      socket.emit('error_message', { message: 'Settings can only be changed in the lobby' });
+      return;
+    }
+
+    // Host check: only host can update settings
+    if (room.hostId && room.hostId !== socket.id) {
+      socket.emit('error_message', { message: 'Only the room host can change game settings' });
+      return;
+    }
+
+    const settingsData =
+      typeof payload === 'object' && payload !== null && 'settings' in payload
+        ? (payload as { settings: unknown; announce?: boolean }).settings
+        : payload;
+
+    const shouldAnnounce =
+      typeof payload === 'object' && payload !== null && 'announce' in payload
+        ? Boolean((payload as { announce?: boolean }).announce)
+        : false;
+
+    const parseResult = updateRoomSettingsSchema.safeParse(settingsData);
+    if (!parseResult.success) {
+      socket.emit('error_message', {
+        message: parseResult.error.issues[0]?.message || 'Invalid settings',
+      });
+      return;
+    }
+
+    const updated = roomManager.updateSettings(currentRoomId, parseResult.data);
+    if (updated) {
+      io.to(currentRoomId).emit('room_state_update', updated);
+
+      if (shouldAnnounce) {
+        io.to(currentRoomId).emit('message_received', {
+          senderName: 'System',
+          text: '⚙️ Room settings saved by host',
+          system: true,
+          style: 'blue',
+        });
+      }
     }
   });
 
@@ -212,7 +263,10 @@ export function registerGameHandlers(io: Server, socket: Socket) {
   // 7. Disconnect Handler
   socket.on('disconnect', () => {
     if (currentRoomId) {
-      console.log(`👤 Player disconnected from room [${currentRoomId}]`);
+      logger.info(
+        { roomId: currentRoomId, socketId: socket.id },
+        '👤 Player disconnected from room',
+      );
 
       // Notify game engine to clean up or advance turn if the active drawer left
       handleGameDisconnect(currentRoomId, socket.id, io);

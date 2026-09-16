@@ -1,16 +1,10 @@
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { roomManager } from '../game/roomManager.js';
-import { readDb } from '../db/jsonStore.js';
+import { prisma } from '../lib/prisma.js';
 import { createRoomSchema, CreateRoomInput } from '../validators/room.validator.js';
 
 interface RoomParams {
   id: string;
-}
-
-interface LeaderboardEntry {
-  username: string;
-  score: number;
-  date: string;
 }
 
 /**
@@ -36,10 +30,13 @@ export const createRoom = async (
 };
 
 /**
- * Fetches all leaderboard entries
+ * Fetches top 10 leaderboard entries from PostgreSQL database
  */
 export const getLeaderboard = async (_request: FastifyRequest, _reply: FastifyReply) => {
-  const leaderboard = await readDb<LeaderboardEntry[]>('leaderboard.json', []);
+  const leaderboard = await prisma.leaderboard.findMany({
+    orderBy: { score: 'desc' },
+    take: 10,
+  });
   return { leaderboard };
 };
 

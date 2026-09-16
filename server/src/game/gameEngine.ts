@@ -1,32 +1,25 @@
 import { Server } from 'socket.io';
 import { roomManager } from './roomManager.js';
-import { readDb, writeDb } from '../db/jsonStore.js';
+import { prisma } from '../lib/prisma.js';
+import { logger } from '../utils/logger.js';
+import { Room } from '../types/game.js';
 
 // Holds active timer intervals for each room: roomId -> setInterval reference
 const activeTimers = new Map<string, NodeJS.Timeout>();
 
-interface LeaderboardEntry {
-  username: string;
-  score: number;
-  date: string;
-}
-
 /**
- * Saves a high score entry into leaderboard.json
+ * Saves a high score entry into PostgreSQL database
  */
 async function saveToLeaderboard(username: string, score: number) {
   try {
-    const list = await readDb<LeaderboardEntry[]>('leaderboard.json', []);
-    list.push({
-      username,
-      score,
-      date: new Date().toISOString(),
+    await prisma.leaderboard.create({
+      data: {
+        username,
+        score,
+      },
     });
-    // Sort descending by score and keep only the top 10 historical players
-    const topTen = list.sort((a, b) => b.score - a.score).slice(0, 10);
-    await writeDb('leaderboard.json', topTen);
   } catch (error) {
-    console.error('Failed to update leaderboard database:', error);
+    logger.error(error, 'Failed to update leaderboard database');
   }
 }
 
@@ -42,12 +35,73 @@ function clearRoomTimer(roomId: string) {
 }
 
 /**
- * Gets 3 random unique words from the local words database
+ * Fetches standard words from PostgreSQL database
  */
-async function getRandomWordOptions(): Promise<string[]> {
-  const allWords = await readDb<string[]>('words.json', ['apple', 'banana', 'rocket']);
-  const shuffled = [...allWords].sort(() => 0.5 - Math.random());
-  return shuffled.slice(0, 3);
+async function getStandardDbWords(count: number, exclude: string[] = []): Promise<string[]> {
+  try {
+    const allWords = await prisma.word.findMany({
+      select: { word: true },
+    });
+    if (allWords.length === 0) return ['apple', 'banana', 'rocket'].slice(0, count);
+    const filtered = allWords.filter((w) => !exclude.includes(w.word.toLowerCase().trim()));
+    const pool = filtered.length >= count ? filtered : allWords;
+    const shuffled = [...pool].sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, count).map((w) => w.word);
+  } catch (error) {
+    logger.error(error, 'Failed to fetch random words from DB');
+    return ['apple', 'banana', 'rocket'].slice(0, count);
+  }
+}
+
+/**
+ * Gets 3 unique word options for the drawer.
+ * Supports:
+ * - Exclusive custom words (shuffled & recycled deck)
+ * - Mixed custom words (1 custom word + 2 database words)
+ * - Standard database words (3 random words)
+ */
+async function getRandomWordOptions(room: Room): Promise<string[]> {
+  const customList = room.settings.customWords ?? [];
+  const isExclusive = room.settings.customWordsOnly && customList.length > 0;
+
+  // Case 1: Custom Words Only (Exclusive mode)
+  if (isExclusive) {
+    // If deck has fewer than 3 words, replenish from full custom list
+    if (room.customWordDeck.length < 3) {
+      const remainingUnused = customList.filter((w) => !room.usedWords.includes(w));
+      const poolToShuffle = remainingUnused.length >= 3 ? remainingUnused : customList;
+      room.customWordDeck = [...poolToShuffle].sort(() => 0.5 - Math.random());
+    }
+
+    const picked: string[] = [];
+    while (picked.length < 3 && room.customWordDeck.length > 0) {
+      const candidate = room.customWordDeck.pop()!;
+      if (!picked.includes(candidate)) {
+        picked.push(candidate);
+      }
+    }
+
+    // If still fewer than 3 (e.g. host provided only 1 or 2 words total), pad from DB
+    if (picked.length < 3) {
+      const dbFallback = await getStandardDbWords(3 - picked.length, picked);
+      picked.push(...dbFallback);
+    }
+
+    return picked;
+  }
+
+  // Case 2: Mixed Mode (Custom words provided, but not exclusive)
+  if (customList.length > 0) {
+    if (room.customWordDeck.length === 0) {
+      room.customWordDeck = [...customList].sort(() => 0.5 - Math.random());
+    }
+    const customWord = room.customWordDeck.pop()!;
+    const dbWords = await getStandardDbWords(2, [customWord]);
+    return [customWord, ...dbWords].sort(() => 0.5 - Math.random());
+  }
+
+  // Case 3: Standard Database Words only
+  return getStandardDbWords(3, []);
 }
 
 /**
@@ -136,7 +190,7 @@ async function startWordSelection(roomId: string, io: Server) {
   }
 
   // Fetch 3 random words and send them privately to the drawer
-  const options = await getRandomWordOptions();
+  const options = await getRandomWordOptions(room);
   io.to(room.currentDrawerId!).emit('choose_word_options', { words: options });
 
   // Broadcast system log
@@ -178,6 +232,7 @@ export function startDrawing(roomId: string, word: string, io: Server) {
   room.state = 'DRAWING';
   room.currentWord = word.trim().toLowerCase();
   room.wordHints = generateHint(room.currentWord);
+  room.usedWords.push(room.currentWord);
 
   const drawer = room.players.find((p) => p.id === room.currentDrawerId);
   const drawerName = drawer ? drawer.username : 'Someone';

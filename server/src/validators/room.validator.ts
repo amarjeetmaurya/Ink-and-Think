@@ -14,6 +14,11 @@ export const createRoomSchema = z.object({
     .max(180, 'Max draw time is 180 seconds')
     .optional(),
   maxPlayers: z.number().int().min(2, 'Min players is 2').max(20, 'Max players is 20').optional(),
+  customWords: z.array(z.string().min(1).max(30)).optional(),
+  customWordsOnly: z.boolean().optional(),
 });
 
 export type CreateRoomInput = z.infer<typeof createRoomSchema>;
+
+export const updateRoomSettingsSchema = createRoomSchema;
+export type UpdateRoomSettingsInput = z.infer<typeof updateRoomSettingsSchema>;

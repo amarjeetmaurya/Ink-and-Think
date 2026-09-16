@@ -24,16 +24,26 @@ class RoomManager {
    * Creates a new game room with custom or default settings
    */
   public createRoom(customSettings?: Partial<GameSettings>): Room {
+    // console.log("===================== Create Room =====================");
+    // throw new Error("============= Something went wrong ================");
+    
     const id = this.generateUniqueId();
+
+    const sanitizedCustomWords = (customSettings?.customWords ?? [])
+      .map((w) => w.trim().toLowerCase())
+      .filter((w) => w.length >= 2);
 
     const settings: GameSettings = {
       maxRounds: customSettings?.maxRounds ?? 3,
       drawTime: customSettings?.drawTime ?? 60,
       maxPlayers: customSettings?.maxPlayers ?? 8,
+      customWords: sanitizedCustomWords,
+      customWordsOnly: customSettings?.customWordsOnly ?? false,
     };
 
     const newRoom: Room = {
       id,
+      hostId: null,
       state: 'LOBBY',
       players: [],
       settings,
@@ -43,6 +53,8 @@ class RoomManager {
       wordHints: '',
       timer: 0,
       drawHistory: [],
+      usedWords: [],
+      customWordDeck: [...sanitizedCustomWords].sort(() => 0.5 - Math.random()),
     };
 
     this.rooms.set(id, newRoom);
@@ -76,6 +88,11 @@ class RoomManager {
       return { error: 'Room is full' };
     }
 
+    // First player to join becomes the host
+    if (!room.hostId || room.players.length === 0) {
+      room.hostId = player.id;
+    }
+
     // Prevent adding the same socket ID twice
     const exists = room.players.some((p) => p.id === player.id);
     if (!exists) {
@@ -99,6 +116,41 @@ class RoomManager {
     if (room.players.length === 0) {
       this.removeRoom(roomId);
       return null;
+    }
+
+    // If host leaves, assign host role to the next player
+    if (room.hostId === playerId && room.players.length > 0) {
+      room.hostId = room.players[0].id;
+    }
+
+    return room;
+  }
+
+  /**
+   * Updates room settings during the lobby phase
+   */
+  public updateSettings(roomId: string, newSettings: Partial<GameSettings>): Room | null {
+    const room = this.getRoom(roomId);
+    if (!room || room.state !== 'LOBBY') return null;
+
+    if (newSettings.maxRounds !== undefined) {
+      room.settings.maxRounds = newSettings.maxRounds;
+    }
+    if (newSettings.drawTime !== undefined) {
+      room.settings.drawTime = newSettings.drawTime;
+    }
+    if (newSettings.maxPlayers !== undefined) {
+      room.settings.maxPlayers = newSettings.maxPlayers;
+    }
+    if (newSettings.customWords !== undefined) {
+      const sanitized = newSettings.customWords
+        .map((w) => w.trim().toLowerCase())
+        .filter((w) => w.length >= 2);
+      room.settings.customWords = sanitized;
+      room.customWordDeck = [...sanitized].sort(() => 0.5 - Math.random());
+    }
+    if (newSettings.customWordsOnly !== undefined) {
+      room.settings.customWordsOnly = newSettings.customWordsOnly;
     }
 
     return room;
