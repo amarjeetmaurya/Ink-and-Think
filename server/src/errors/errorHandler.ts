@@ -1,16 +1,8 @@
-import type {
-  FastifyError,
-  FastifyReply,
-  FastifyRequest,
-} from "fastify";
+import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
 
-import { CustomError } from "./CustomError.js";
+import { CustomError } from './CustomError.js';
 
-const errorHandler = (
-  error: FastifyError,
-  request: FastifyRequest,
-  reply: FastifyReply
-) => {
+const errorHandler = (error: FastifyError, request: FastifyRequest, reply: FastifyReply) => {
   request.log.error(error);
 
   if (error instanceof CustomError) {
@@ -22,7 +14,7 @@ const errorHandler = (
 
   return reply.status(500).send({
     success: false,
-    message: "Internal Server Error",
+    message: 'Internal Server Error',
   });
 };
 

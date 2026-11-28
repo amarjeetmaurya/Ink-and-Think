@@ -26,7 +26,7 @@ class RoomManager {
   public createRoom(customSettings?: Partial<GameSettings>): Room {
     // console.log("===================== Create Room =====================");
     // throw new Error("============= Something went wrong ================");
-    
+
     const id = this.generateUniqueId();
 
     const sanitizedCustomWords = (customSettings?.customWords ?? [])

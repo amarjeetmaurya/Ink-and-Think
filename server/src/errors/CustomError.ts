@@ -3,9 +3,9 @@
 export class CustomError extends Error {
   constructor(
     public statusCode: number,
-    message: string
+    message: string,
   ) {
     super(message);
-    this.name = "CustomError";
+    this.name = 'CustomError';
   }
 }

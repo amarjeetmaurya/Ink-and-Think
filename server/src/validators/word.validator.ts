@@ -9,9 +9,7 @@ export const addWordSchema = z.object({
   category: z
     .enum(['animals', 'objects', 'food', 'places', 'actions', 'nature', 'sports', 'technology'])
     .optional(),
-  difficulty: z
-    .enum(['easy', 'medium', 'hard'])
-    .optional(),
+  difficulty: z.enum(['easy', 'medium', 'hard']).optional(),
 });
 
 export type AddWordInput = z.infer<typeof addWordSchema>;

@@ -71,6 +71,6 @@ fastify.addHook('onClose', async (server) => {
   server.log.info('🔌 Prisma disconnected gracefully');
 });
 
-fastify.setErrorHandler(errorHandler)
+fastify.setErrorHandler(errorHandler);
 
 export default fastify;

@@ -91,7 +91,7 @@ export const HomePage: React.FC = () => {
     try {
       const res = await fetch(`${baseUrl}/api/rooms`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json' }
       });
       const data = await res.json();
       if (data.success && data.room) {
@@ -169,8 +169,8 @@ export const HomePage: React.FC = () => {
         body: JSON.stringify({
           maxRounds: 3,
           drawTime: 60,
-          maxPlayers: 8,
-        }),
+          maxPlayers: 8
+        })
       });
       const data = await res.json();
       if (data.success && data.room) {
@@ -192,22 +192,52 @@ export const HomePage: React.FC = () => {
         type="button"
         onClick={randomizeAvatar}
         title="Randomize Avatar"
-        className="btn-sketch absolute top-2.5 right-2.5 bg-amber-200 hover:bg-amber-300 text-indigo-950 p-2 rounded-lg cursor-pointer active:scale-95 z-20 shadow-sketch-sm"
-      >
+        className="btn-sketch absolute top-2.5 right-2.5 bg-amber-200 hover:bg-amber-300 text-indigo-950 p-2 rounded-lg cursor-pointer active:scale-95 z-20 shadow-sketch-sm">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           className="w-5 h-5 transition-transform duration-300 hover:rotate-45"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
-          strokeWidth={2.5}
-        >
-          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-          <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" />
-          <circle cx="15.5" cy="8.5" r="1.5" fill="currentColor" />
-          <circle cx="15.5" cy="15.5" r="1.5" fill="currentColor" />
-          <circle cx="8.5" cy="15.5" r="1.5" fill="currentColor" />
-          <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+          strokeWidth={2.5}>
+          <rect
+            x="3"
+            y="3"
+            width="18"
+            height="18"
+            rx="2"
+            ry="2"
+          />
+          <circle
+            cx="8.5"
+            cy="8.5"
+            r="1.5"
+            fill="currentColor"
+          />
+          <circle
+            cx="15.5"
+            cy="8.5"
+            r="1.5"
+            fill="currentColor"
+          />
+          <circle
+            cx="15.5"
+            cy="15.5"
+            r="1.5"
+            fill="currentColor"
+          />
+          <circle
+            cx="8.5"
+            cy="15.5"
+            r="1.5"
+            fill="currentColor"
+          />
+          <circle
+            cx="12"
+            cy="12"
+            r="1.5"
+            fill="currentColor"
+          />
         </svg>
       </button>
 
@@ -217,32 +247,37 @@ export const HomePage: React.FC = () => {
           type="button"
           onClick={() => setEyeIndex((prev) => (prev - 1 + EYE_STYLES.length) % EYE_STYLES.length)}
           className="btn-sketch bg-white hover:bg-yellow-100 text-indigo-950 w-9 h-8 flex items-center justify-center font-bold text-lg rounded-lg"
-          title="Change Eyes"
-        >
+          title="Change Eyes">
           &lt;
         </button>
         <button
           type="button"
           onClick={() => setMouthIndex((prev) => (prev - 1 + MOUTH_STYLES.length) % MOUTH_STYLES.length)}
           className="btn-sketch bg-white hover:bg-yellow-100 text-indigo-950 w-9 h-8 flex items-center justify-center font-bold text-lg rounded-lg"
-          title="Change Mouth"
-        >
+          title="Change Mouth">
           &lt;
         </button>
         <button
           type="button"
           onClick={() => setHatIndex((prev) => (prev - 1 + HAT_STYLES.length) % HAT_STYLES.length)}
           className="btn-sketch bg-white hover:bg-yellow-100 text-indigo-950 w-9 h-8 flex items-center justify-center font-bold text-lg rounded-lg"
-          title="Change Hat"
-        >
+          title="Change Hat">
           &lt;
         </button>
       </div>
 
       {/* Center Avatar Preview Container */}
       <div className="flex-1 flex justify-center items-center h-full relative">
-        <svg viewBox="0 0 120 120" className="w-32 h-32 drop-shadow-[4px_6px_0px_rgba(30,27,75,0.2)]">
-          <ellipse cx="60" cy="67" rx="34" ry="31" fill="rgba(0,0,0,0.12)" />
+        <svg
+          viewBox="0 0 120 120"
+          className="w-32 h-32 drop-shadow-[4px_6px_0px_rgba(30,27,75,0.2)]">
+          <ellipse
+            cx="60"
+            cy="67"
+            rx="34"
+            ry="31"
+            fill="rgba(0,0,0,0.12)"
+          />
           <ellipse
             cx="60"
             cy="65"
@@ -264,24 +299,21 @@ export const HomePage: React.FC = () => {
           type="button"
           onClick={() => setEyeIndex((prev) => (prev + 1) % EYE_STYLES.length)}
           className="btn-sketch bg-white hover:bg-yellow-100 text-indigo-950 w-9 h-8 flex items-center justify-center font-bold text-lg rounded-lg"
-          title="Change Eyes"
-        >
+          title="Change Eyes">
           &gt;
         </button>
         <button
           type="button"
           onClick={() => setMouthIndex((prev) => (prev + 1) % MOUTH_STYLES.length)}
           className="btn-sketch bg-white hover:bg-yellow-100 text-indigo-950 w-9 h-8 flex items-center justify-center font-bold text-lg rounded-lg"
-          title="Change Mouth"
-        >
+          title="Change Mouth">
           &gt;
         </button>
         <button
           type="button"
           onClick={() => setHatIndex((prev) => (prev + 1) % HAT_STYLES.length)}
           className="btn-sketch bg-white hover:bg-yellow-100 text-indigo-950 w-9 h-8 flex items-center justify-center font-bold text-lg rounded-lg"
-          title="Change Hat"
-        >
+          title="Change Hat">
           &gt;
         </button>
       </div>
@@ -292,19 +324,15 @@ export const HomePage: React.FC = () => {
           type="button"
           onClick={() => setSkinIndex((prev) => (prev - 1 + SKIN_COLORS.length) % SKIN_COLORS.length)}
           className="btn-sketch bg-white hover:bg-yellow-100 text-indigo-950 px-2 py-0.5 text-xs font-bold rounded"
-          title="Previous Color"
-        >
+          title="Previous Color">
           &lt;
         </button>
-        <span className="text-xs font-kalam font-extrabold text-indigo-950 uppercase tracking-wide highlighter-yellow px-1">
-          Skin Color
-        </span>
+        <span className="text-xs font-kalam font-extrabold text-indigo-950 uppercase tracking-wide highlighter-yellow px-1">Skin Color</span>
         <button
           type="button"
           onClick={() => setSkinIndex((prev) => (prev + 1) % SKIN_COLORS.length)}
           className="btn-sketch bg-white hover:bg-yellow-100 text-indigo-950 px-2 py-0.5 text-xs font-bold rounded"
-          title="Next Color"
-        >
+          title="Next Color">
           &gt;
         </button>
       </div>
@@ -336,9 +364,10 @@ export const HomePage: React.FC = () => {
                 <div
                   key={idx}
                   className={`w-9 h-9 rounded-t-full border-t-2 border-x-2 border-[#1e1b4b] shadow-inner transition-transform duration-300 hover:-translate-y-2 flex items-center justify-center ${item.rot} ${item.offset}`}
-                  style={{ backgroundColor: item.bg }}
-                >
-                  <svg viewBox="0 0 120 120" className="w-8 h-8">
+                  style={{ backgroundColor: item.bg }}>
+                  <svg
+                    viewBox="0 0 120 120"
+                    className="w-8 h-8">
                     {EYE_STYLES[item.eyes].element}
                     {MOUTH_STYLES[item.mouth].element}
                   </svg>
@@ -367,8 +396,7 @@ export const HomePage: React.FC = () => {
                   <div className="flex flex-col gap-1">
                     <label
                       htmlFor="player-nickname"
-                      className="text-sm font-kalam font-bold text-indigo-950 uppercase tracking-wider"
-                    >
+                      className="text-sm font-kalam font-bold text-indigo-950 uppercase tracking-wider">
                       Player Name:
                     </label>
                     <input
@@ -390,24 +418,21 @@ export const HomePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={handlePlayNowRandom}
-                      className="btn-sketch bg-emerald-400 hover:bg-emerald-300 text-indigo-950 font-kalam font-extrabold text-xl sm:text-2xl py-3 shadow-sketch-green uppercase tracking-wider flex justify-center items-center gap-2 rounded-xl"
-                    >
+                      className="btn-sketch bg-emerald-400 hover:bg-emerald-300 text-indigo-950 font-kalam font-extrabold text-xl sm:text-2xl py-3 shadow-sketch-green uppercase tracking-wider flex justify-center items-center gap-2 rounded-xl">
                       <span>✏️</span> PLAY NOW!
                     </button>
 
                     <button
                       type="button"
                       onClick={handleGoToJoinRoom}
-                      className="btn-sketch bg-amber-300 hover:bg-amber-200 text-indigo-950 font-kalam font-extrabold text-lg sm:text-xl py-2.5 shadow-sketch-sm tracking-wide rounded-xl flex justify-center items-center gap-2"
-                    >
+                      className="btn-sketch bg-amber-300 hover:bg-amber-200 text-indigo-950 font-kalam font-extrabold text-lg sm:text-xl py-2.5 shadow-sketch-sm tracking-wide rounded-xl flex justify-center items-center gap-2">
                       <span>🚪</span> Join Room
                     </button>
 
                     <button
                       type="button"
                       onClick={handleCreatePrivate}
-                      className="btn-sketch bg-indigo-500 hover:bg-indigo-400 text-white font-kalam font-bold text-base sm:text-lg py-2 shadow-sketch-indigo tracking-wide rounded-xl"
-                    >
+                      className="btn-sketch bg-indigo-500 hover:bg-indigo-400 text-white font-kalam font-bold text-base sm:text-lg py-2 shadow-sketch-indigo tracking-wide rounded-xl">
                       🔒 Create a Room
                     </button>
                   </div>
@@ -426,8 +451,7 @@ export const HomePage: React.FC = () => {
                         setErrorMsg('');
                         setViewMode('main');
                       }}
-                      className="text-xs text-indigo-700 hover:text-indigo-950 underline font-bold cursor-pointer"
-                    >
+                      className="text-xs text-indigo-700 hover:text-indigo-950 underline font-bold cursor-pointer">
                       Edit Name
                     </button>
                   </div>
@@ -439,8 +463,7 @@ export const HomePage: React.FC = () => {
                   <div className="flex flex-col gap-1">
                     <label
                       htmlFor="room-code-input"
-                      className="text-sm font-kalam font-bold text-indigo-950 uppercase tracking-wider"
-                    >
+                      className="text-sm font-kalam font-bold text-indigo-950 uppercase tracking-wider">
                       Enter Room Code:
                     </label>
                     <input
@@ -460,8 +483,7 @@ export const HomePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleConfirmJoinRoom}
-                      className="btn-sketch bg-emerald-400 hover:bg-emerald-300 text-indigo-950 font-kalam font-extrabold text-xl sm:text-2xl py-3 shadow-sketch-green uppercase tracking-wider flex justify-center items-center gap-2 rounded-xl"
-                    >
+                      className="btn-sketch bg-emerald-400 hover:bg-emerald-300 text-indigo-950 font-kalam font-extrabold text-xl sm:text-2xl py-3 shadow-sketch-green uppercase tracking-wider flex justify-center items-center gap-2 rounded-xl">
                       <span>🚀</span> PLAY NOW!
                     </button>
 
@@ -471,8 +493,7 @@ export const HomePage: React.FC = () => {
                         setErrorMsg('');
                         setViewMode('main');
                       }}
-                      className="btn-sketch bg-slate-100 hover:bg-slate-200 text-indigo-950 font-kalam font-bold text-base py-2 rounded-xl"
-                    >
+                      className="btn-sketch bg-slate-100 hover:bg-slate-200 text-indigo-950 font-kalam font-bold text-base py-2 rounded-xl">
                       ← Back
                     </button>
                   </div>
@@ -486,7 +507,10 @@ export const HomePage: React.FC = () => {
         <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
           {/* About Section - Yellow Sticky Note */}
           <div className="sticky-note-yellow p-5 flex flex-col gap-3 shadow-sketch-lg -rotate-1 relative rounded-2xl">
-            <div className="tape-sticker tape-top-left" style={{ width: '70px', height: '20px' }} />
+            <div
+              className="tape-sticker tape-top-left"
+              style={{ width: '70px', height: '20px' }}
+            />
             <div className="flex items-center gap-2 border-b-2 border-dashed border-indigo-950/30 pb-2">
               <span className="text-2xl">📌</span>
               <h2 className="font-caveat text-3xl font-extrabold text-indigo-950">About Ink & Think</h2>
@@ -502,7 +526,10 @@ export const HomePage: React.FC = () => {
 
           {/* Leaderboard Section - Lined Notebook Sheet */}
           <div className="bg-ruled-paper border-sketch p-5 flex flex-col gap-3 shadow-sketch-lg rotate-1 relative rounded-2xl">
-            <div className="tape-sticker tape-top-right" style={{ width: '70px', height: '20px' }} />
+            <div
+              className="tape-sticker tape-top-right"
+              style={{ width: '70px', height: '20px' }}
+            />
             <div className="flex items-center gap-2 border-b-2 border-indigo-950/30 pb-2">
               <span className="text-2xl">🏆</span>
               <h2 className="font-caveat text-3xl font-extrabold text-indigo-950">Hall of Fame</h2>
@@ -514,8 +541,7 @@ export const HomePage: React.FC = () => {
                 leaderboard.map((entry, idx) => (
                   <div
                     key={idx}
-                    className="flex justify-between items-baseline border-b border-indigo-900/10 pb-0.5 font-kalam font-bold text-sm"
-                  >
+                    className="flex justify-between items-baseline border-b border-indigo-900/10 pb-0.5 font-kalam font-bold text-sm">
                     <span className="text-indigo-950 flex items-center gap-1.5 truncate mr-2">
                       <span className="text-xs text-indigo-900/60 font-bold shrink-0">#{idx + 1}</span>
                       <span className="truncate">{entry.username}</span>
@@ -529,7 +555,10 @@ export const HomePage: React.FC = () => {
 
           {/* Interactive How to Play Section - Pink Sticky Note */}
           <div className="sticky-note-pink p-5 flex flex-col justify-between gap-3 shadow-sketch-lg rotate-[-0.5deg] relative rounded-2xl">
-            <div className="tape-sticker tape-top-left" style={{ width: '70px', height: '20px' }} />
+            <div
+              className="tape-sticker tape-top-left"
+              style={{ width: '70px', height: '20px' }}
+            />
             <div className="flex items-center gap-2 border-b-2 border-dashed border-indigo-950/30 pb-2">
               <span className="text-2xl">💡</span>
               <h2 className="font-caveat text-3xl font-extrabold text-indigo-950">How to Play</h2>
@@ -561,8 +590,7 @@ export const HomePage: React.FC = () => {
                       fill="none"
                       strokeWidth="6"
                       strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
+                      strokeLinejoin="round">
                       <path d="M 20,80 L 20,50 L 50,20 L 80,50 L 80,80 Z" />
                       <path d="M 40,80 L 40,60 L 60,60 L 60,80" />
                     </svg>
@@ -607,11 +635,23 @@ export const HomePage: React.FC = () => {
       {/* Footer */}
       <footer className="w-full mt-10 text-center font-kalam text-sm text-indigo-950/70 border-t-2 border-dashed border-indigo-950/20 pt-4">
         <div className="flex flex-wrap justify-center gap-4 font-bold text-indigo-900">
-          <a href="#about" className="hover:underline">About</a>
+          <a
+            href="#about"
+            className="hover:underline">
+            About
+          </a>
           <span>•</span>
-          <a href="#rules" className="hover:underline">How to Play</a>
+          <a
+            href="#rules"
+            className="hover:underline">
+            How to Play
+          </a>
           <span>•</span>
-          <a href="#leaderboard" className="hover:underline">Hall of Fame</a>
+          <a
+            href="#leaderboard"
+            className="hover:underline">
+            Hall of Fame
+          </a>
         </div>
         <p className="text-xs text-indigo-900/60 mt-1 max-w-md mx-auto">Ink & Think — Hand-crafted with ✏️ ink, paper, and code.</p>
       </footer>
